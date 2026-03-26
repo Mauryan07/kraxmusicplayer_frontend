@@ -162,7 +162,8 @@ const BottomPlayer = () => {
         <>
             {/* Compact Player Bar */}
             {!expanded && (
-                <div className="fixed bottom-0 left-0 right-0 z-50 bg-base-200 border-t border-base-300 shadow-lg">
+                // UPDATED: Added bottom-16 for mobile and lg:bottom-0 for desktop
+                <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 z-50 bg-base-200 border-t border-base-300 shadow-lg">
                     {/* Progress Bar */}
                     <div
                         className="h-1 bg-base-300 cursor-pointer group"

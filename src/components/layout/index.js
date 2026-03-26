@@ -1,4 +1,5 @@
-export { default as TopNav } from './TopNav.jsx';
-export { default as AppShell } from './AppShell.jsx';
-export { default as ThemeToggle } from './ThemeToggle.jsx';
-export { default as BottomPlayer } from './BottomPlayer.jsx';
+export { default as TopNav } from './TopNav';
+export { default as BottomPlayer } from './BottomPlayer';
+export { default as AppShell } from './AppShell';
+export { default as ThemeToggle } from './ThemeToggle';
+export { default as MobileBottomNav } from './MobileBottomNav';
