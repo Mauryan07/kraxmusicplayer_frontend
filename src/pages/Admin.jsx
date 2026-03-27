@@ -1,14 +1,37 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Navigate } from 'react-router-dom';
 import { selectIsAdmin } from '../features/auth/authSlice';
+import { addToast } from '../features/ui/uiSlice';
+import { httpClient } from '../api/httpClient';
 import { UploadDialog, PromoteDialog, DangerZone, LibraryStats } from '../components/admin';
 import { Button } from '../components/common';
 
 const Admin = () => {
+    const dispatch = useDispatch();
     const isAdmin = useSelector(selectIsAdmin);
     const [uploadOpen, setUploadOpen] = useState(false);
     const [promoteOpen, setPromoteOpen] = useState(false);
+    const [scanning, setScanning] = useState(false);
+
+    const handleScanLibrary = async () => {
+        setScanning(true);
+        try {
+            // Trigger the scan endpoint
+            await httpClient.post('/api/admin/scan');
+            dispatch(addToast({
+                type: 'success',
+                message: 'Library scan started successfully',
+            }));
+        } catch (error) {
+            dispatch(addToast({
+                type: 'error',
+                message: error.response?.data?.message || 'Failed to start library scan',
+            }));
+        } finally {
+            setScanning(false);
+        }
+    };
 
     if (!isAdmin) {
         return <Navigate to="/" replace />;
@@ -50,27 +73,27 @@ const Admin = () => {
                         </div>
                     </div>
 
-                    {/* Promote User Section */}
+                    {/* Manage Users Section */}
                     <div className="card bg-base-200 hover:bg-base-300 transition-colors">
                         <div className="card-body">
                             <div className="flex items-center gap-3">
                                 <div className="text-4xl">👤</div>
                                 <div>
-                                    <h3 className="card-title text-lg">Promote User</h3>
+                                    <h3 className="card-title text-lg">Manage Users</h3>
                                     <p className="text-sm text-base-content/60">
-                                        Grant admin privileges
+                                        Promote or demote admins
                                     </p>
                                 </div>
                             </div>
                             <div className="card-actions justify-end mt-4">
                                 <Button variant="secondary" onClick={() => setPromoteOpen(true)}>
-                                    Promote
+                                    Manage
                                 </Button>
                             </div>
                         </div>
                     </div>
 
-                    {/* Refresh Library */}
+                    {/* Scan Library Section (ENABLED) */}
                     <div className="card bg-base-200 hover:bg-base-300 transition-colors">
                         <div className="card-body">
                             <div className="flex items-center gap-3">
@@ -83,8 +106,13 @@ const Admin = () => {
                                 </div>
                             </div>
                             <div className="card-actions justify-end mt-4">
-                                <Button variant="ghost" disabled>
-                                    Coming Soon
+                                <Button
+                                    variant="warning"
+                                    onClick={handleScanLibrary}
+                                    loading={scanning}
+                                    disabled={scanning}
+                                >
+                                    {scanning ? 'Scanning...' : 'Scan Now'}
                                 </Button>
                             </div>
                         </div>
